@@ -1,0 +1,84 @@
+<main class="chat-page">
+  <section class="chat-shell" aria-label="Assistant bancaire">
+    <header class="chat-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">€</div>
+        <div>
+          <p class="eyebrow">Votre espace bancaire</p>
+          <h1>Assistant Bancaire</h1>
+        </div>
+      </div>
+
+      <div class="client-picker">
+        <label for="client">Client</label>
+        <select id="client" [(ngModel)]="selectedClient" [disabled]="isLoading">
+          @for (client of clients; track client) {
+            <option [value]="client">{{ client }}</option>
+          }
+        </select>
+      </div>
+    </header>
+
+    <div class="chat-body">
+      <div #messageList class="message-list" aria-live="polite" aria-label="Conversation">
+        @if (messages.length === 0) {
+          <div class="welcome">
+            <div class="welcome-icon" aria-hidden="true">✦</div>
+            <h2>Bonjour, comment puis-je vous aider ?</h2>
+            <p>Posez votre question concernant vos comptes et vos opérations.</p>
+          </div>
+        }
+
+        @for (message of messages; track trackMessage($index, message)) {
+          <div class="message-row" [class.user-row]="message.sender === 'user'">
+            <div class="message" [class.user-message]="message.sender === 'user'"
+                 [class.assistant-message]="message.sender === 'assistant'">
+              <span class="message-label">{{ message.sender === 'user' ? 'Vous' : 'Assistant' }}</span>
+              <p>{{ message.text }}</p>
+            </div>
+          </div>
+        }
+
+        @if (isLoading) {
+          <div class="message-row">
+            <div class="message assistant-message typing-message">
+              <span class="message-label">Assistant</span>
+              <span class="typing-text">Réflexion en cours... {{ elapsedSeconds }} s</span>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="suggestions" aria-label="Suggestions">
+        @for (suggestion of suggestions; track suggestion) {
+          <button type="button" class="suggestion-chip" [disabled]="isLoading"
+                  (click)="useSuggestion(suggestion)">
+            {{ suggestion }}
+          </button>
+        }
+      </div>
+
+      <form class="composer" (ngSubmit)="sendMessage()">
+        <label class="sr-only" for="message">Votre message</label>
+        <input id="message" name="message" type="text" autocomplete="off"
+               placeholder="Écrivez votre message..."
+               [(ngModel)]="draftMessage" [disabled]="isLoading">
+        <button type="submit" class="send-button"
+                [disabled]="isLoading || !draftMessage.trim()">
+          <span>{{ isLoading ? 'Envoi...' : 'Envoyer' }}</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        @if (isLoading) {
+          <button type="button" class="cancel-button" (click)="cancelRequest()">
+            Annuler
+          </button>
+        }
+      </form>
+
+      <button type="button" class="clear-button" [disabled]="isLoading || messages.length === 0"
+              (click)="clearConversation()">
+        Effacer la conversation
+      </button>
+    </div>
+  </section>
+</main>
