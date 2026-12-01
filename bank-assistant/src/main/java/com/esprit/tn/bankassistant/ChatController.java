@@ -34,12 +34,20 @@ public class ChatController {
                 .build();
     }
 
-    @GetMapping("/chat")
-    public String chat(@RequestParam String message, @RequestParam String clientId) {
+    @PostMapping("/chat")
+    public String chat(@RequestBody ChatRequest request) {
         long start = System.nanoTime();
+        String clientId = request == null ? null : request.clientId();
         try {
+            if (request == null) {
+                throw new InvalidChatRequestException("Le corps de la requête est obligatoire.");
+            }
+            String message = request.message();
             if (message == null || message.isBlank()) {
                 throw new InvalidChatRequestException("Le paramètre message ne peut pas être vide.");
+            }
+            if (message.length() > 2_000) {
+                throw new InvalidChatRequestException("Le message ne peut pas dépasser 2000 caractères.");
             }
             if (clientId == null || clientId.isBlank()) {
                 throw new InvalidChatRequestException("Le paramètre clientId est obligatoire.");
@@ -53,8 +61,7 @@ public class ChatController {
                     .content();
         }
         finally {
-            log.info("/chat terminé pour clientId={} en {} ms",
-                    clientId, elapsedMillis(start));
+            log.info("/chat terminé en {} ms", elapsedMillis(start));
         }
     }
 

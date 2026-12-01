@@ -39,27 +39,31 @@ public class BankService {
     );
 
     public boolean clientExists(String clientId) {
-        return soldes.containsKey(clientId);
+        return clientId != null && soldes.containsKey(clientId.trim().toUpperCase());
     }
 
     public void requireKnownClient(String clientId) {
         if (!clientExists(clientId)) {
-            throw new UnknownClientException(clientId);
+            throw new UnknownClientException(clientId == null ? "" : clientId);
         }
     }
 
     public double getSolde(String clientId) {
         requireKnownClient(clientId);
-        return soldes.get(clientId);
+        return soldes.get(normalizeClientId(clientId));
     }
 
     public List<Virement> getVirementsEnAttente(String clientId) {
         requireKnownClient(clientId);
-        return virementsEnAttente.get(clientId);
+        return virementsEnAttente.get(normalizeClientId(clientId));
     }
 
     public List<Transaction> getDernieresTransactions(String clientId) {
         requireKnownClient(clientId);
-        return dernieresTransactions.get(clientId);
+        return dernieresTransactions.get(normalizeClientId(clientId));
+    }
+
+    private String normalizeClientId(String clientId) {
+        return clientId.trim().toUpperCase();
     }
 }

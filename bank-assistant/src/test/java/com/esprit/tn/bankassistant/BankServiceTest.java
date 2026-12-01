@@ -36,4 +36,9 @@ class BankServiceTest {
     void rejectsUnknownClient() {
         assertThrows(UnknownClientException.class, () -> bankService.getSolde("C999"));
     }
+
+    @Test
+    void normalizesClientIdSpacingAndCase() {
+        assertEquals(12500.0, bankService.getSolde("  c001 "));
+    }
 }

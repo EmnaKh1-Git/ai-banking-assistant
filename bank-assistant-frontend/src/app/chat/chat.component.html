@@ -6,26 +6,39 @@
         <div>
           <p class="eyebrow">Votre espace bancaire</p>
           <h1>Assistant Bancaire</h1>
+          <p class="demo-notice">Données de démonstration — aucun compte bancaire réel connecté</p>
         </div>
       </div>
 
       <div class="client-picker">
-        <label for="client">Client</label>
-        <select id="client" [(ngModel)]="selectedClient" [disabled]="isLoading">
-          @for (client of clients; track client) {
-            <option [value]="client">{{ client }}</option>
+        <label for="client">Profil client</label>
+        <select id="client" [(ngModel)]="selectedClient" [disabled]="isLoading"
+                aria-describedby="client-hint">
+          @for (client of clients; track client.id) {
+            <option [value]="client.id">{{ client.label }} — {{ client.id }}</option>
           }
         </select>
+        <small id="client-hint">
+          Profils de démonstration définis côté serveur; aucun compte réel connecté.
+        </small>
       </div>
     </header>
 
     <div class="chat-body">
+      <div class="conversation-heading">
+        <div>
+          <p class="section-label">Conversation</p>
+          <h2>Comment puis-je vous aider ?</h2>
+        </div>
+        <span class="active-profile">Profil actif · {{ selectedClient }}</span>
+      </div>
+
       <div #messageList class="message-list" aria-live="polite" aria-label="Conversation">
         @if (messages.length === 0) {
           <div class="welcome">
             <div class="welcome-icon" aria-hidden="true">✦</div>
-            <h2>Bonjour, comment puis-je vous aider ?</h2>
-            <p>Posez votre question concernant vos comptes et vos opérations.</p>
+            <h3>Bonjour !</h3>
+            <p>Posez une question sur le profil de démonstration sélectionné.</p>
           </div>
         }
 
